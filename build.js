@@ -13,7 +13,7 @@ const OUT = path.join(ROOT, "site");
 // ---- site config -------------------------------------------------------
 
 const SITE = {
-  title: "erdem@pad",
+  title: "erdem.dev",
   author: "erdem",
   url: "http://127.0.0.1:8642", // TODO: real domain when we pick hosting
   intro: "notes from a nerd tech guy. plain text, few features, on purpose.",
@@ -169,7 +169,9 @@ ${main}
 }
 
 function postMeta(p) {
-  const tags = p.tags.map((t) => ` <span class="tag">#${escapeHtml(t)}</span>`).join("");
+  const tags = p.tags
+    .map((t) => ` <a class="tag" href="../tags/${slugify(t)}.html">#${escapeHtml(t)}</a>`)
+    .join("");
   return `<p class="article-meta">
             <time datetime="${p.date}">${p.date}</time>
             <span class="sep">/</span>
@@ -210,9 +212,9 @@ function renderHome(posts) {
       const rows = years[y]
         .map((p) => {
           const tag = p.tags.length
-            ? `<span class="tag">#${escapeHtml(p.tags[0])}</span>`
+            ? `<a class="tag" href="tags/${slugify(p.tags[0])}.html">#${escapeHtml(p.tags[0])}</a>`
             : "";
-          return `          <li><a href="posts/${p.slug}.html"><span class="left"><time datetime="${p.date}">${p.date}</time><span class="title">${escapeHtml(p.title)}</span></span>${tag}</a></li>`;
+          return `          <li><a class="row-link" href="posts/${p.slug}.html"><span class="left"><time datetime="${p.date}">${p.date}</time><span class="title">${escapeHtml(p.title)}</span></span></a>${tag}</li>`;
         })
         .join("\n");
       return `      <section class="year-group">
@@ -322,6 +324,35 @@ function render404() {
   });
 }
 
+function renderTagPage(tag, posts) {
+  const tagged = posts.filter((p) => p.tags.includes(tag));
+  const rows = tagged
+    .map(
+      (p) =>
+        `          <li><a class="row-link" href="../posts/${p.slug}.html"><span class="left"><time datetime="${p.date}">${p.date}</time><span class="title">${escapeHtml(p.title)}</span></span></a></li>`
+    )
+    .join("\n");
+
+  const main = `      <section class="section-head">
+        <h1>#${escapeHtml(tag)}</h1>
+      </section>
+
+      <p class="intro">${tagged.length} post${tagged.length === 1 ? "" : "s"} tagged #${escapeHtml(tag)}.</p>
+
+      <ul class="post-list">
+${rows}
+      </ul>
+
+      <p><a class="back-link" href="../index.html">← all posts</a></p>
+`;
+  return layout({
+    title: `#${tag} — ${SITE.title}`,
+    prefix: "../",
+    description: `posts tagged #${tag}`,
+    main,
+  });
+}
+
 // ---- feed ---------------------------------------------------------------------
 
 function renderFeed(posts) {
@@ -374,6 +405,15 @@ function build() {
   fs.writeFileSync(path.join(OUT, "404.html"), render404());
   fs.writeFileSync(path.join(OUT, "feed.xml"), renderFeed(posts));
 
+  // tag archive pages: /tags/<slug>.html, one per tag used by any post
+  const tagNames = [...new Set(posts.flatMap((p) => p.tags))].sort();
+  if (tagNames.length) {
+    fs.mkdirSync(path.join(OUT, "tags"), { recursive: true });
+    for (const t of tagNames) {
+      fs.writeFileSync(path.join(OUT, "tags", `${slugify(t)}.html`), renderTagPage(t, posts));
+    }
+  }
+
   // static assets: stylesheet is the source of truth in design/, images in assets/
   fs.copyFileSync(path.join(ROOT, "design", "style.css"), path.join(OUT, "style.css"));
   const img = path.join(ROOT, "assets", "img");
@@ -382,7 +422,9 @@ function build() {
   }
 
   const pages = posts.length + (about ? 1 : 0);
-  console.log(`built ${pages} page(s) + 404 + feed + css -> ${path.relative(ROOT, OUT)}/`);
+  console.log(
+    `built ${pages} page(s) + ${tagNames.length} tag page(s) + 404 + feed + css -> ${path.relative(ROOT, OUT)}/`
+  );
 }
 
 build();

@@ -305,18 +305,26 @@ main {
 
 .post-list li + li { border-top: 1px solid var(--border); }
 
-.post-list a {
+.post-list li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp-3);
+}
+
+.post-list .row-link {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-width: 0;
+  flex: 1;
   padding: var(--sp-2);
   margin: 0 calc(var(--sp-2) * -1);
   border-radius: var(--radius);
   transition: background-color 100ms ease-out;
 }
 
-.post-list a:hover { background: var(--surface); text-decoration: none; }
+.post-list .row-link:hover { background: var(--surface); text-decoration: none; }
 
 .post-list .left {
   display: flex;
@@ -339,7 +347,7 @@ main {
   color: var(--ink);
 }
 
-.post-list a:hover .title { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.post-list .row-link:hover .title { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
 
 .post-list .tag {
   font-family: var(--mono);
