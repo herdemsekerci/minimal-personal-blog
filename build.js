@@ -19,6 +19,11 @@ const SITE = {
   intro: "notes from a nerd tech guy. plain text, few features, on purpose.",
 };
 
+// GitHub Pages serves 404.html at whatever depth was requested, so relative
+// asset links break there. The 404 sheet gets an absolute <base> derived from
+// SITE.url; server.js strips it again for local preview (site served at /).
+const SITE_BASE = new URL(SITE.url).pathname.replace(/\/+$/, "") + "/";
+
 const FONTS =
   '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
   '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
@@ -126,11 +131,11 @@ function loadPosts() {
 
 // ---- layout ----------------------------------------------------------------
 
-function layout({ title, prefix, description, head, main }) {
+function layout({ title, prefix, description, head, main, baseHref }) {
   return `<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+${baseHref ? `  <base href="${baseHref}">\n` : ""}  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>${escapeHtml(title)}</title>
@@ -320,6 +325,7 @@ function render404() {
     title: `404 — ${SITE.title}`,
     prefix: "",
     description: "",
+    baseHref: SITE_BASE,
     main,
   });
 }

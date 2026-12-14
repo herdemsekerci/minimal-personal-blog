@@ -51,15 +51,16 @@ const server = http.createServer((req, res) => {
   });
 });
 
-// The 404 sheet lives at the site root, but a missing URL can be at any depth
-// (/a/b/c). Its relative asset links would resolve against that depth, so
-// inject a <base> that walks back to the root.
+// The 404 sheet carries an absolute <base> (for GitHub Pages, which serves it
+// at arbitrary depths). Locally the site lives at /, so swap that base for a
+// relative one that walks back to the root.
 function serve404(req, res) {
   fs.readFile(path.join(ROOT, "404.html"), (err, buf) => {
     if (err) return res.writeHead(404).end("not found");
     const depth = req.url.split("?")[0].replace(/\/+$/, "").split("/").filter(Boolean).length;
     const html = buf
       .toString("utf8")
+      .replace(/  <base href="[^"]*">\n/, "")
       .replace("<head>", `<head>\n  <base href="${"../".repeat(depth)}">`);
     res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(html);
   });
