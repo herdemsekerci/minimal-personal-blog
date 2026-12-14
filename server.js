@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+// dumb static file server for site/ — no deps, no magic.
+// serves 404.html for missing files so the sheet never breaks.
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "site");
+const PORT = Number(process.env.PORT) || 8642;
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".xml": "application/atom+xml; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".txt": "text/plain; charset=utf-8",
+};
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  let file = path.normalize(path.join(ROOT, decodeURIComponent(url.pathname)));
+
+  // directory -> index.html
+  if (url.pathname.endsWith("/")) file = path.join(file, "index.html");
+
+  // containment: nothing outside site/
+  if (!file.startsWith(ROOT)) {
+    res.writeHead(403).end("nope");
+    return;
+  }
+
+  fs.readFile(file, (err, buf) => {
+    if (err) {
+      // try /index.html for clean URLs, then the 404 sheet
+      const asDir = path.join(file, "index.html");
+      return fs.readFile(asDir, (err2, buf2) => {
+        if (err2) {
+          return fs.readFile(path.join(ROOT, "404.html"), (err3, buf3) => {
+            if (err3) return res.writeHead(404).end("not found");
+            res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(buf3);
+          });
+        }
+        res.writeHead(200, { "content-type": TYPES[".html"] }).end(buf2);
+      });
+    }
+    const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+    res.writeHead(200, { "content-type": type, "cache-control": "no-cache" }).end(buf);
+  });
+});
+
+server.listen(PORT, () => {
+  console.log(`serving ${ROOT} -> http://127.0.0.1:${PORT}/`);
+});

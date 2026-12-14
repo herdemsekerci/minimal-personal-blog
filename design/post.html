@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>why this blog is just a text pad — erdem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml">
+  <script>
+    // theme override lives in localStorage and beats the OS; no attribute = follow OS.
+    // This is the only JS on the site (plus a copy-button nicety), and it never runs while you read.
+    (function () {
+      var saved = localStorage.getItem("theme");
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+      window.toggleTheme = function () {
+        var el = document.documentElement;
+        var current = el.getAttribute("data-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var next = current === "dark" ? "light" : "dark";
+        el.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        var btn = document.getElementById("theme-toggle");
+        if (btn) btn.textContent = next;
+      };
+      document.addEventListener("DOMContentLoaded", function () {
+        var btn = document.getElementById("theme-toggle");
+        if (btn && !btn.textContent) {
+          btn.textContent = document.documentElement.getAttribute("data-theme") ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        }
+      });
+    })();
+  </script>
+</head>
+<body>
+
+  <div class="sheet">
+    <header class="site-header">
+      <a class="site-title" href="home.html">erdem@pad</a>
+      <nav aria-label="site">
+        <a href="home.html">Posts</a>
+        <a href="#">About</a>
+        <a class="rss" href="#">rss.xml</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" title="switch light/dark" aria-label="switch between light and dark mode" onclick="toggleTheme()"></button>
+      </nav>
+    </header>
+
+    <main>
+      <article>
+        <a class="back-link" href="home.html">← all posts</a>
+
+        <header class="article-header">
+          <p class="article-meta">
+            <time datetime="2026-12-14">2026-12-14</time>
+            <span class="sep">/</span>
+            <span>4 min read</span>
+            <span class="sep">/</span>
+            <span class="tag">#meta</span>
+          </p>
+          <h1>why this blog is just a text pad</h1>
+        </header>
+
+        <div class="article-body">
+
+          <p>Every few years the internet convinces everyone that a blog needs to be a
+          <em>platform</em>: feeds, reactions, related posts, newsletter pop-ups, a dark
+          pattern newsletter bar that follows you around. This one doesn't. It's a text
+          pad. You open it, it reads like a document, you close it.</p>
+
+          <p>The whole site is one stylesheet and a handful of HTML files. No JavaScript
+          runs while you read. The only motion on this page is your scroll position.</p>
+
+          <h2>The rules</h2>
+
+          <ul>
+            <li>One column, ~70 characters wide. Long lines are how you lose your place.</li>
+            <li>One accent colour per theme. Everything else is ink on paper.</li>
+            <li>Dark mode is whatever your OS already decided — not a toggle to sell you.</li>
+            <li>Images only when they carry information. No hero banners.</li>
+          </ul>
+
+          <h2>What that buys you</h2>
+
+          <p>A page that loads before you finish thinking about loading it. That survives
+          in five years without a framework migration. That a screen reader and a
+          terminal-based browser can both handle without complaint.</p>
+
+          <figure class="code-block">
+            <div class="bar">
+              <span>terminal</span>
+              <button class="copy-btn" type="button" onclick="navigator.clipboard.writeText(this.closest('.code-block').querySelector('code').textContent).then(function(){var b=document.querySelector('.copy-btn');b.textContent='copied';setTimeout(function(){b.textContent='copy'},1200)})">copy</button>
+            </div>
+            <pre><code>$ du -sh dist/
+184K    dist/
+$ ls dist/
+about  feed.xml  index.html  posts  style.css</code></pre>
+          </figure>
+
+          <p>That's the entire deployment artifact. You could read the source of this
+          site during a commute on a kindle-sized screen and understand all of it.</p>
+
+          <figure>
+            <img src="img/placeholder.svg" alt="Placeholder: a screenshot would go here" width="800" height="450">
+            <figcaption>fig 1 — the whole layout, at a glance</figcaption>
+          </figure>
+
+          <blockquote>
+            <p>Simplicity is not a feature. It's the absence of features.</p>
+          </blockquote>
+
+          <p>When I outgrow this — and maybe I won't — the migration path is obvious:
+          the content is plain <code>markdown</code> in a git repo, so any renderer can
+          pick it up. The pad stays portable even if the platform grows.</p>
+
+        </div>
+
+        <nav class="post-nav">
+          <a href="#">← newer: the terminal is a reading environment too</a>
+          <a href="home.html">index</a>
+        </nav>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <span>© 2026 erdem</span>
+      <span><a href="#">rss</a> · <a href="#">source</a></span>
+    </footer>
+  </div>
+
+</body>
+</html>

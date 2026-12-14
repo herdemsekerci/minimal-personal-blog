@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img">
+  <rect width="800" height="450" fill="#f1f1f4"/>
+  <rect x="0.5" y="0.5" width="799" height="449" fill="none" stroke="#d4d4da"/>
+  <path d="M0 0 L800 450 M800 0 L0 450" stroke="#e2e2e8" stroke-width="1"/>
+  <text x="400" y="225" text-anchor="middle" dominant-baseline="middle"
+        font-family="ui-monospace, Menlo, monospace" font-size="18" fill="#9a9aa2">image goes here</text>
+</svg>

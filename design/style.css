@@ -1,0 +1,573 @@
+/* ============================================================
+   Minimal-Personal-Blog — design tokens & base styles
+   v0.3: "dusk" direction (applied from stitch milo.log export)
+   Dusk-gradient backdrop + white reading sheet + navy ink.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- dusk palette (light): white sheet, navy ink ---- */
+  --sheet: #ffffff;            /* reading sheet */
+  --ink: #14243a;              /* on-surface */
+  --muted: #475c7a;            /* on-surface-variant */
+  --border: #d4dce6;           /* hairline (outline-variant) */
+  --primary: #1b314d;          /* links, active nav, selected chip */
+  --secondary: #9a424e;        /* dusty rose — tags only */
+  --surface-low: #f4f6f9;      /* pinned callout, code block body */
+  --surface: #ebf0f5;          /* row hover, inline code, chip idle */
+  --selection: #d4e3ff;
+
+  /* ---- type ---- */
+  --display: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --body: "Commissioner", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Spline Sans Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --body-size: 1.125rem;       /* 18px body-lg, lh 30px */
+  --body-lh: 1.65;
+  --measure: 70ch;             /* reading column */
+
+  /* ---- spacing (4px rhythm) ---- */
+  --sp-1: 0.25rem;   /* 4 */
+  --sp-2: 0.5rem;    /* 8 */
+  --sp-3: 1rem;      /* 16 */
+  --sp-4: 1.5rem;    /* 24 */
+  --sp-5: 2rem;      /* 32 */
+  --sp-6: 3rem;      /* 48 — section */
+
+  --radius: 4px;
+}
+
+/* explicit manual override wins over the OS */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sheet: #1b314d;            /* navy sheet */
+  --ink: #f7edff;
+  --muted: #cfc1e1;
+  --border: #685d79;           /* violet hairline */
+  --primary: #fcbb6d;          /* dusk gold links */
+  --secondary: #f78c98;        /* bright rose tags */
+  --surface-low: #233b5b;
+  --surface: #2c4466;
+  --selection: #5e1423;
+}
+
+/* default, no override: follow the OS */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --sheet: #1b314d;
+    --ink: #f7edff;
+    --muted: #cfc1e1;
+    --border: #685d79;
+    --primary: #fcbb6d;
+    --secondary: #f78c98;
+    --surface-low: #233b5b;
+    --surface: #2c4466;
+    --selection: #5e1423;
+  }
+}
+
+/* ============================================================
+   base — dusk backdrop behind everything
+   ============================================================ */
+
+* { box-sizing: border-box; }
+
+html {
+  /* the diffused dusk: apricot horizon fading through rose/mauve/violet into
+     slate. Fixed so the sheet feels like a page floating over the sky.
+     Grain tile rides on top at low opacity for tooth. */
+  background-color: #1b314d;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(252, 187, 109, 0.55), transparent 72%),
+    radial-gradient(ellipse 75% 50% at 15% 42%, rgba(216, 115, 127, 0.36), transparent 68%),
+    radial-gradient(ellipse 75% 50% at 85% 48%, rgba(171, 108, 130, 0.36), transparent 68%),
+    linear-gradient(180deg, #685d79 0%, #475c7a 50%, #1b314d 100%);
+  background-attachment: fixed;
+}
+
+body {
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-4);
+  min-height: 100vh;
+  font-family: var(--body);
+  font-size: 1rem;              /* body-md default; prose bumps to lg */
+  line-height: var(--body-lh);
+  color: var(--ink);
+}
+
+/* the reading sheet: the only large surface on the page */
+.sheet {
+  max-width: var(--measure);
+  margin: 0 auto;
+  min-height: calc(100vh - var(--sp-5) * 2);
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-5);
+}
+
+::selection { background: var(--selection); }
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+/* ============================================================
+   header — title left, nav right, hairline below
+   ============================================================ */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-title {
+  font-family: var(--display);
+  font-size: 1.125rem;          /* headline-sm 18px, 600 */
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.site-title:hover { color: var(--primary); text-decoration: none; }
+
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-family: var(--display);
+  font-size: 0.875rem;          /* label-lg 14px, 500 */
+  font-weight: 500;
+}
+
+.site-header nav a { color: var(--muted); }
+
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] { color: var(--primary); }
+
+.site-header nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-header nav .rss { font-family: var(--mono); font-size: 0.75rem; }
+.site-header nav .rss:hover { color: var(--secondary); }
+
+/* theme toggle — chrome, not reading; text label of current theme */
+.theme-toggle {
+  font-family: inherit;
+  font-size: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.theme-toggle:hover { color: var(--ink); }
+
+/* ============================================================
+   home — intro, pinned card, filter chips, year-grouped log rows
+   ============================================================ */
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);             /* 48px section rhythm */
+  padding: var(--sp-6) 0;
+}
+
+.intro {
+  font-size: var(--body-size);  /* body-lg 18px */
+  margin: 0;
+}
+
+/* pinned callout */
+.pinned {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  background: var(--surface-low);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+}
+
+.pinned .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-family: var(--mono);
+  font-size: 0.75rem;           /* mono-sm 12px */
+}
+
+.pinned .meta .tag { color: var(--secondary); }
+.pinned .meta .read { color: var(--muted); }
+
+.pinned .title {
+  font-family: var(--display);
+  font-size: 1rem;              /* title-md 16px, 600 */
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.pinned .title:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.pinned .excerpt {
+  font-size: 0.875rem;          /* body-sm 14px */
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* section heading + filter chips */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.section-head h1 {
+  font-family: var(--display);
+  font-size: 1.375rem;          /* headline-md 22px, 600 */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 0.75rem;           /* mono-sm 12px */
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+
+.chip:hover { background: var(--surface); color: var(--ink); }
+
+.chip[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--sheet);
+}
+
+/* post index rows */
+.year-label {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+
+.year-group:first-of-type .year-label { margin-top: 0; }
+
+.post-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.post-list li + li { border-top: 1px solid var(--border); }
+
+.post-list a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2);
+  margin: 0 calc(var(--sp-2) * -1);
+  border-radius: var(--radius);
+  transition: background-color 100ms ease-out;
+}
+
+.post-list a:hover { background: var(--surface); text-decoration: none; }
+
+.post-list .left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.post-list time {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  min-width: 7.5ch;             /* dates align like a log file */
+}
+
+.post-list .title {
+  font-size: 1rem;              /* body-md 16px */
+  color: var(--ink);
+}
+
+.post-list a:hover .title { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+
+.post-list .tag {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   article
+   ============================================================ */
+
+.back-link {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+article {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.article-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.article-meta .sep { color: var(--border); }
+.article-meta .tag { color: var(--secondary); }
+
+.article-header h1 {
+  font-family: var(--display);
+  font-size: 2.25rem;           /* display-lg 36px, 700 */
+  line-height: 1.17;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.spec {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.article-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.article-body > p {
+  font-size: var(--body-size);  /* body-lg 18px */
+  line-height: var(--body-lh);
+  margin: 0;
+}
+
+.article-body h2 {
+  font-family: var(--display);
+  font-size: 1.375rem;          /* headline-md 22px, 600 */
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: var(--sp-3) 0 0;
+}
+
+.article-body ul,
+.article-body ol {
+  margin: 0;
+  padding-left: 1.4em;
+  font-size: var(--body-size);
+}
+
+.article-body li { margin-bottom: var(--sp-1); }
+
+.article-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: var(--sp-2) 0;
+}
+
+/* inline code — tonal chip, quiet */
+.article-body code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  background: var(--surface);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+}
+
+/* code block — hairline box with a titled bar */
+.code-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.code-block .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.copy-btn {
+  font-family: var(--display);
+  font-size: 0.75rem;           /* label-sm 12px, 500 */
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 100ms ease-out;
+}
+
+.copy-btn:hover { background: var(--surface); }
+
+.code-block pre {
+  margin: 0;
+  padding: var(--sp-3);
+  overflow-x: auto;
+  background: var(--surface-low);
+  line-height: 1.55;
+}
+
+.code-block pre code {
+  font-family: var(--mono);
+  font-size: 0.75rem;           /* mono-sm 12px */
+  background: none;
+  padding: 0;
+  color: var(--ink);
+}
+
+/* blockquote — left rule only */
+.article-body blockquote {
+  margin: 0;
+  padding: var(--sp-1) 0 var(--sp-1) var(--sp-3);
+  border-left: 2px solid var(--primary);
+}
+
+.article-body blockquote p {
+  font-size: 1rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* images — full measure width, quiet caption */
+.article-body figure { margin: 0; }
+
+.article-body figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.article-body figcaption {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: var(--sp-2);
+}
+
+/* prev/index nav */
+.post-nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+/* ============================================================
+   footer — hairline + a few mono links, that's it
+   ============================================================ */
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--primary); }
+
+/* mobile */
+@media (max-width: 480px) {
+  body { padding: var(--sp-3); }
+  .sheet { padding: var(--sp-4) var(--sp-3); min-height: calc(100vh - var(--sp-3) * 2); }
+  .article-header h1 { font-size: 1.75rem; }
+}
