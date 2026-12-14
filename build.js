@@ -305,6 +305,23 @@ ${marked.parse(content)}
   });
 }
 
+function render404() {
+  const main = `      <section class="section-head">
+        <h1>404</h1>
+      </section>
+
+      <p class="intro">nothing lives at this path.</p>
+
+      <p><a class="back-link" href="index.html">← all posts</a></p>
+`;
+  return layout({
+    title: `404 — ${SITE.title}`,
+    prefix: "",
+    description: "",
+    main,
+  });
+}
+
 // ---- feed ---------------------------------------------------------------------
 
 function renderFeed(posts) {
@@ -354,6 +371,7 @@ function build() {
   }
   const about = renderAbout(posts);
   if (about) fs.writeFileSync(path.join(OUT, "about.html"), about);
+  fs.writeFileSync(path.join(OUT, "404.html"), render404());
   fs.writeFileSync(path.join(OUT, "feed.xml"), renderFeed(posts));
 
   // static assets: stylesheet is the source of truth in design/, images in assets/
@@ -364,7 +382,7 @@ function build() {
   }
 
   const pages = posts.length + (about ? 1 : 0);
-  console.log(`built ${pages} page(s) + feed + css -> ${path.relative(ROOT, OUT)}/`);
+  console.log(`built ${pages} page(s) + 404 + feed + css -> ${path.relative(ROOT, OUT)}/`);
 }
 
 build();

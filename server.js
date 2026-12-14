@@ -42,12 +42,7 @@ const server = http.createServer((req, res) => {
       // try /index.html for clean URLs, then the 404 sheet
       const asDir = path.join(file, "index.html");
       return fs.readFile(asDir, (err2, buf2) => {
-        if (err2) {
-          return fs.readFile(path.join(ROOT, "404.html"), (err3, buf3) => {
-            if (err3) return res.writeHead(404).end("not found");
-            res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(buf3);
-          });
-        }
+        if (err2) return serve404(req, res);
         res.writeHead(200, { "content-type": TYPES[".html"] }).end(buf2);
       });
     }
@@ -55,6 +50,20 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { "content-type": type, "cache-control": "no-cache" }).end(buf);
   });
 });
+
+// The 404 sheet lives at the site root, but a missing URL can be at any depth
+// (/a/b/c). Its relative asset links would resolve against that depth, so
+// inject a <base> that walks back to the root.
+function serve404(req, res) {
+  fs.readFile(path.join(ROOT, "404.html"), (err, buf) => {
+    if (err) return res.writeHead(404).end("not found");
+    const depth = req.url.split("?")[0].replace(/\/+$/, "").split("/").filter(Boolean).length;
+    const html = buf
+      .toString("utf8")
+      .replace("<head>", `<head>\n  <base href="${"../".repeat(depth)}">`);
+    res.writeHead(404, { "content-type": "text/html; charset=utf-8" }).end(html);
+  });
+}
 
 server.listen(PORT, () => {
   console.log(`serving ${ROOT} -> http://127.0.0.1:${PORT}/`);
