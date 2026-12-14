@@ -15,7 +15,7 @@ const OUT = path.join(ROOT, "site");
 const SITE = {
   title: "erdem.dev",
   author: "erdem",
-  url: "http://127.0.0.1:8642", // TODO: real domain when we pick hosting
+  url: "https://herdemsekerci.github.io/minimal-personal-blog", // swap for erdem.dev when DNS is ready
   intro: "notes from a nerd tech guy. plain text, few features, on purpose.",
 };
 
