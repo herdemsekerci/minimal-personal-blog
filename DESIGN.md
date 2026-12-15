@@ -1,9 +1,8 @@
 # Minimal-Personal-Blog — design spec
 
-Status: **v0.3** (2026-12-14) — design locked; the generator works locally.
-v0.3 ports the Stitch export ("milo.log" — dusk palette, white reading sheet,
-dark navy) over the v0.2 old-school pass. Both themes verified in the browser
-on the *generated* site, not just the mockups. Not deployed yet.
+Status: **v0.4** (2026-12-15) — restyled: light is the default theme, dark
+mode is a plain, conventional dark theme. Dusk palette and gradient backdrop
+removed. Both themes verified in the browser on the *generated* site.
 
 ## One-line identity
 
@@ -15,26 +14,24 @@ A nerd tech-guy text pad. A reading pad, not a platform.
    itself by helping reading or by carrying information.
 2. **Boring on purpose.** Static HTML + one CSS file. No JS for reading, no
    framework decay, no tracking. If it can be deleted, it should be.
-3. **OS-native chrome, with an override.** Light/dark follows
-   `prefers-color-scheme` by default; a small text toggle in the nav sets an
-   explicit choice that beats the OS and persists in `localStorage`. It's the
-   site's only reading-time JS — inline, runs once, never touches the article.
+3. **Light default, explicit dark.** Light is the only default theme — no
+   OS-following. A small text toggle in the nav switches to the dark theme
+   and persists the choice in `localStorage`. It's the site's only
+   reading-time JS — inline, runs once, never touches the article.
    (Exception: the post-page copy button on code blocks is an enhancement
    only — reading works fine without it.)
 4. **Portable content.** Posts are plain Markdown in a git repo. The renderer
    is replaceable; the content outlives it.
 
-## The dusk direction (v0.3)
+## The plain direction (v0.4)
 
-The page is a **sheet floating on a dusk backdrop**.
+The page is a **sheet on a flat page color**.
 
-- **Backdrop** (fixed, on `html`): layered radial gradients — gold `#FCBB6D`,
-  rose `#D8737F`, mauve `#AB6C82`, violet `#685D79`, slate `#475C7A` over a
-  `#1B314D` base. Quiet film grain (SVG `feTurbulence` data URI, opacity
-  0.05 baked in) keeps it from banding.
+- **Backdrop** (on `html`): one flat color per theme — light `#F6F8FA`, dark
+  `#010409`. No gradients, no grain; the sheet's hairline border does the work.
 - **Sheet** (`.sheet`): the reading surface. Light theme = white `#FFFFFF`
-  with navy ink; dark theme = navy `#1B314D` with gold primary. The sheet is
-  the only place long-form reading happens; the backdrop is atmosphere.
+  with near-black ink; dark theme = `#0D1117` with blue links. The sheet is
+  the only place long-form reading happens.
 
 ## Layout
 
@@ -59,21 +56,22 @@ Three loaded families (Google Fonts `<link>`, system fallbacks):
 
 ## Color (tokens in `design/style.css`)
 
-- Light: white sheet `#FFFFFF`, navy ink `#14243A`, links `#1B314D`,
-  hairline borders `#D4DCE6`, rose `#D8737F` for tags.
-- Dark: navy sheet `#1B314D`, gold `#FCBB6D` primary/links, violet borders,
-  rose tags.
+- Light (default): white sheet `#FFFFFF` on `#F6F8FA`, ink `#1F2328`, links
+  `#0969DA`, hairline borders `#D1D9E0`, plum `#A44670` for tags.
+- Dark: sheet `#0D1117` on `#010409`, ink `#E6EDF3`, links `#58A6FF`,
+  hairline borders `#30363D`, pink `#DB61A2` for tags — the conventional
+  GitHub-dark treatment, no accent colors beyond that.
 - `color-scheme` tracks the *active* theme so scrollbars/controls match.
-- Override mechanics: `:root[data-theme]` beats the media query; no attribute
-  means follow OS. Toggle writes `theme` to localStorage.
+- Override mechanics: `:root[data-theme="dark"]` is the only override; no
+  attribute means light. Toggle writes `theme` to localStorage.
 
 ## Shape & texture
 
 - **4px radius** on sheets, chips, code blocks — barely there, keeps it human.
 - **1px hairline borders** everywhere (no double rules, no shadows, no
   bevels — v0.2's print metaphors are out).
-- **Grain** lives only in the html backdrop data URI (SVG-as-image is an
-  isolated document; CSS vars don't reach it — opacity is baked in).
+- **Flat color only** — v0.4 dropped the grain data URI and gradient
+  backdrop; texture is gone on purpose.
 
 ## Components
 

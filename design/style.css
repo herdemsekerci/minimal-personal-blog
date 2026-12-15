@@ -1,22 +1,24 @@
 /* ============================================================
    Minimal-Personal-Blog — design tokens & base styles
-   v0.3: "dusk" direction (applied from stitch milo.log export)
-   Dusk-gradient backdrop + white reading sheet + navy ink.
+   v0.4: light is the default; dark mode is a plain, conventional
+   dark theme (near-black surfaces, blue links). No OS-following,
+   no gradient backdrop — flat page color behind the sheet.
    ============================================================ */
 
 :root {
   color-scheme: light;
 
-  /* ---- dusk palette (light): white sheet, navy ink ---- */
-  --sheet: #ffffff;            /* reading sheet */
-  --ink: #14243a;              /* on-surface */
-  --muted: #475c7a;            /* on-surface-variant */
-  --border: #d4dce6;           /* hairline (outline-variant) */
-  --primary: #1b314d;          /* links, active nav, selected chip */
-  --secondary: #9a424e;        /* dusty rose — tags only */
-  --surface-low: #f4f6f9;      /* pinned callout, code block body */
-  --surface: #ebf0f5;          /* row hover, inline code, chip idle */
-  --selection: #d4e3ff;
+  /* ---- light (default): plain paper ---- */
+  --backdrop: #f6f8fa;          /* page color behind the sheet */
+  --sheet: #ffffff;             /* reading sheet */
+  --ink: #1f2328;              /* on-surface */
+  --muted: #59636e;            /* on-surface-variant */
+  --border: #d1d9e0;           /* hairline */
+  --primary: #0969da;          /* links, active nav, selected chip */
+  --secondary: #a44670;        /* tags only */
+  --surface-low: #eaeef2;      /* pinned callout, code block body */
+  --surface: #f6f8fa;          /* row hover, inline code, chip idle */
+  --selection: rgba(9, 105, 218, 0.18);
 
   /* ---- type ---- */
   --display: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -37,54 +39,29 @@
   --radius: 4px;
 }
 
-/* explicit manual override wins over the OS */
+/* dark mode: the conventional one — near-black, blue links, gray hairlines */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --sheet: #1b314d;            /* navy sheet */
-  --ink: #f7edff;
-  --muted: #cfc1e1;
-  --border: #685d79;           /* violet hairline */
-  --primary: #fcbb6d;          /* dusk gold links */
-  --secondary: #f78c98;        /* bright rose tags */
-  --surface-low: #233b5b;
-  --surface: #2c4466;
-  --selection: #5e1423;
-}
-
-/* default, no override: follow the OS */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --sheet: #1b314d;
-    --ink: #f7edff;
-    --muted: #cfc1e1;
-    --border: #685d79;
-    --primary: #fcbb6d;
-    --secondary: #f78c98;
-    --surface-low: #233b5b;
-    --surface: #2c4466;
-    --selection: #5e1423;
-  }
+  --backdrop: #010409;
+  --sheet: #0d1117;
+  --ink: #e6edf3;
+  --muted: #8b949e;
+  --border: #30363d;
+  --primary: #58a6ff;
+  --secondary: #db61a2;
+  --surface-low: #161b22;
+  --surface: #161b22;
+  --selection: rgba(56, 139, 253, 0.3);
 }
 
 /* ============================================================
-   base — dusk backdrop behind everything
+   base — flat page color behind everything
    ============================================================ */
 
 * { box-sizing: border-box; }
 
 html {
-  /* the diffused dusk: apricot horizon fading through rose/mauve/violet into
-     slate. Fixed so the sheet feels like a page floating over the sky.
-     Grain tile rides on top at low opacity for tooth. */
-  background-color: #1b314d;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 85% 40% at 50% 0%, rgba(252, 187, 109, 0.55), transparent 72%),
-    radial-gradient(ellipse 75% 50% at 15% 42%, rgba(216, 115, 127, 0.36), transparent 68%),
-    radial-gradient(ellipse 75% 50% at 85% 48%, rgba(171, 108, 130, 0.36), transparent 68%),
-    linear-gradient(180deg, #685d79 0%, #475c7a 50%, #1b314d 100%);
-  background-attachment: fixed;
+  background-color: var(--backdrop);
 }
 
 body {

@@ -30,17 +30,18 @@ const FONTS =
   '  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">';
 
 const THEME_JS = `<script>
-    // theme override lives in localStorage and beats the OS; no attribute = follow OS.
+    // Light is the default. The toggle switches to the plain dark theme and
+    // the choice persists in localStorage. No data-theme attribute = light.
     // This is the only JS on the site (plus a copy-button nicety), and it never runs while you read.
     (function () {
-      var saved = localStorage.getItem("theme");
-      if (saved) document.documentElement.setAttribute("data-theme", saved);
+      if (localStorage.getItem("theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
       window.toggleTheme = function () {
         var el = document.documentElement;
-        var current = el.getAttribute("data-theme") ||
-          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        var next = current === "dark" ? "light" : "dark";
-        el.setAttribute("data-theme", next);
+        var next = el.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        if (next === "dark") el.setAttribute("data-theme", "dark");
+        else el.removeAttribute("data-theme");
         localStorage.setItem("theme", next);
         var btn = document.getElementById("theme-toggle");
         if (btn) btn.textContent = next;
@@ -48,8 +49,7 @@ const THEME_JS = `<script>
       document.addEventListener("DOMContentLoaded", function () {
         var btn = document.getElementById("theme-toggle");
         if (btn && !btn.textContent) {
-          btn.textContent = document.documentElement.getAttribute("data-theme") ||
-            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          btn.textContent = document.documentElement.getAttribute("data-theme") || "light";
         }
       });
     })();
